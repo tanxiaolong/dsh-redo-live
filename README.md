@@ -4,7 +4,7 @@
 
 <p>
   <img src="https://img.shields.io/badge/license-MIT-3da639" alt="License: MIT">
-  <img src="https://img.shields.io/badge/DSH-%3E%3D0.2.2--alpha.2-4D6BFE" alt="DeepSeek Harness">
+  <img src="https://img.shields.io/badge/DSH-%3E%3D0.2.3--alpha.1-4D6BFE" alt="DeepSeek Harness">
   <img src="https://img.shields.io/badge/platform-web-6B7280" alt="Platform: web">
   <img src="https://img.shields.io/badge/fork_of-dsh--redo-8B5CF6" alt="Fork of dsh-redo">
 </p>
@@ -74,7 +74,7 @@ dsh plugin add dsh-redo-live
 
 或在插件市场 / Discover 里搜 `dsh-redo-live` / `生成中编辑`。装完**重启 DSH**（客户端模块需要重新加载）。
 
-要求 DSH `>= 0.2.2-alpha.2 < 0.3.0`，Web GUI 使用。发布物已含构建好的 `lib/`，不需要自己 build。
+要求 DSH `>= 0.2.3-alpha.1 < 0.3.0`，Web GUI 使用。发布物已含构建好的 `lib/`，不需要自己 build。
 
 ## 命令
 
@@ -104,7 +104,7 @@ dsh plugin add dsh-redo-live
 
 ## 兼容性说明
 
-上游声明 `>=0.2.2-rc.1`，理由是"第一个带完整 `ImageAttachmentRef` 读取 API 的版本"。实测 `0.2.2-alpha.2` 的 `Session.readAttachment(attachment: ImageAttachmentRef)` 签名与 rc.1 **完全一致**，`@deepseek-ai/dsh-session` 两版逐字节相同，所以本包下界放在 `>=0.2.2-alpha.2`，比上游宽松一档。
+上游声明 `>=0.2.2-rc.1`，理由是"第一个带完整 `ImageAttachmentRef` 读取 API 的版本"。本包下界现在是 `>=0.2.3-alpha.1`：0.1.1 起改写标记用新式 `system/message`（`source.sections: []`），不再触发系统提示词重建，`agent/request` 监听也移到了 `agent/pre-step`，这两项分别依赖 v0.2.2-rc.5/system-prompt-integrations 和 v0.2.1-alpha.4/session-model-selection 之后的接口。
 
 ## 已知边界
 

@@ -1,6 +1,6 @@
 {
   "name": "dsh-redo-live",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "description": "Edit a sent message and regenerate in place even while the answer is still streaming: it stops the running turn via Session.cancel, waits for idle, then rewinds. Fork of dsh-redo. 生成中也能编辑/重发已发送的消息：点编辑先自动停掉在跑的回合。",
   "type": "module",
   "main": "lib/index.js",
@@ -61,7 +61,7 @@
     "url": "https://github.com/tanxiaolong/dsh-redo-live/issues"
   },
   "engines": {
-    "dsh": ">=0.2.2-alpha.2 <0.3.0"
+    "dsh": ">=0.2.3-alpha.1 <0.3.0"
   },
   "dsh": {
     "bundle": {

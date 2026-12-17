@@ -1,5 +1,16 @@
 # Changelog
 
+## [0.1.1] — 2026-12-17
+
+适配 DSH 0.2.3-alpha.4（内核）。
+
+### Changed
+
+- **不再监听已弃用的 `agent/request`**：rewind 改在 `agent/pre-step` 中执行（先 `await next()`，只有 `decision.kind === 'enter'` 才改写），删除 plans map。
+- **改写标记改为新式 `system/message`**：`source` 从 `{ kind: "system-prompt" }` 改为 `{ kind: "system-prompt", sections: [] }`，表示不改变系统提示词状态，避免旧式消息触发下一次模型尝试的系统提示词重建。
+- **客户端重写判定收紧**：`rewoundRangeOf` 改为 `redoRewriteRange(event, eventAt)`，要求 replace 范围的起始 seq 对应 `user/message`（旧式无 `sections` 的事件仍兼容），不再把系统提示词清理产生的空 `system/message` 误判为 redo。
+- `engines.dsh` 下界 `>=0.2.2-alpha.2` → `>=0.2.3-alpha.1`。
+
 ## [0.1.0] — 2026-11-10
 
 首个版本，fork 自 [dsh-redo 0.4.3](https://github.com/Imzl-zl/dsh-redo)（MIT）。
