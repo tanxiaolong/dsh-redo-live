@@ -3,7 +3,7 @@ import { readFileSync } from "node:fs";
 import vm from "node:vm";
 import { apply } from "../lib/index.js";
 
-// ---- host: rewind moved to agent/pre-step ----
+// ---- host: rewind deferred from agent/pre-step to agent/request ----
 function makeHost() {
   const listeners = new Map();
   const commands = [];
@@ -30,13 +30,19 @@ const agent = { session };
 
 {
   const { listeners } = makeHost();
-  assert.equal(listeners.has("agent/request"), false, "deprecated agent/request listener must be gone");
   const pre = listeners.get("agent/pre-step");
+  const request = listeners.get("agent/request");
   assert.ok(pre, "agent/pre-step listener registered");
+  assert.ok(request, "agent/request listener registered");
   const decision = { kind: "enter", messages: [] };
   const messages = [{ source: { kind: "user", rpcId: "redo-live:2:abc" } }];
+  session.appended.length = 0;
   const got = await pre({ agent, messages, turn: 4, step: 1 }, async () => decision);
   assert.equal(got, decision);
+  assert.equal(session.appended.length, 0, "pre-step runs before step/start and must not append a system/message");
+  const config = { model: "test-model" };
+  const gotConfig = await request({ agent, turn: 4, step: 1 }, async () => config);
+  assert.equal(gotConfig, config);
   assert.equal(session.appended.length, 1);
   const call = session.appended[0];
   assert.equal(call.type, "system/message");
@@ -48,20 +54,37 @@ const agent = { session };
 {
   const { listeners } = makeHost();
   const pre = listeners.get("agent/pre-step");
+  const request = listeners.get("agent/request");
   const decision = { kind: "reject" };
   session.appended.length = 0;
   const got = await pre({ agent, messages: [{ source: { kind: "user", rpcId: "redo-live:2:abc" } }], turn: 5, step: 1 }, async () => decision);
   assert.equal(got, decision);
+  await request({ agent, turn: 5, step: 1 }, async () => ({ kind: "enter" }));
   assert.equal(session.appended.length, 0, "rejected pre-step must not rewrite");
 }
 {
   const { listeners, commands } = makeHost();
   const pre = listeners.get("agent/pre-step");
+  const request = listeners.get("agent/request");
   const res = commands[0].handler({ agent, rawInput: "2" });
   assert.deepEqual(res, { kind: "success" });
   session.appended.length = 0;
   await pre({ agent, messages: [{ source: { kind: "user", rpcId: "u2" } }], turn: 6, step: 1 }, async () => ({ kind: "enter", messages: [] }));
+  assert.equal(session.appended.length, 0, "pre-step only records the plan");
+  await request({ agent, turn: 6, step: 1 }, async () => ({}));
   assert.equal(session.appended.length, 1, "armed relive rewrites on next human prompt");
+}
+{
+  const { listeners } = makeHost();
+  const pre = listeners.get("agent/pre-step");
+  const request = listeners.get("agent/request");
+  const decision = { kind: "enter", messages: [] };
+  session.appended.length = 0;
+  await pre({ agent, messages: [{ source: { kind: "user", rpcId: "redo-live:2:abc" } }], turn: 7, step: 1 }, async () => decision);
+  await request({ agent, turn: 8, step: 1 }, async () => ({}));
+  assert.equal(session.appended.length, 0, "plan only fires for its own turn and step");
+  await request({ agent, turn: 7, step: 1 }, async () => ({}));
+  assert.equal(session.appended.length, 1);
 }
 
 // ---- client: redo recognition narrowed ----

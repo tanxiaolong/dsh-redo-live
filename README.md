@@ -104,7 +104,7 @@ dsh plugin add dsh-redo-live
 
 ## 兼容性说明
 
-上游声明 `>=0.2.2-rc.1`，理由是"第一个带完整 `ImageAttachmentRef` 读取 API 的版本"。本包下界现在是 `>=0.2.3-alpha.1`：0.1.1 起改写标记用新式 `system/message`（`source.sections: []`），不再触发系统提示词重建，`agent/request` 监听也移到了 `agent/pre-step`，这两项分别依赖 v0.2.2-rc.5/system-prompt-integrations 和 v0.2.1-alpha.4/session-model-selection 之后的接口。
+上游声明 `>=0.2.2-rc.1`，理由是"第一个带完整 `ImageAttachmentRef` 读取 API 的版本"。本包下界现在是 `>=0.2.3-alpha.1`：0.1.2 起改写标记用新式 `system/message`（`source.sections: []`），不再触发系统提示词重建；改写时机由 `agent/pre-step` 记录计划、在 `agent/request`（`step/start` 之后）真正追加，避免 v4 日志出现「`system/message` 早于开启的 step」的损坏，这两项分别依赖 v0.2.2-rc.5/system-prompt-integrations 和 v0.2.1-alpha.4/session-model-selection 之后的接口。
 
 ## 已知边界
 

@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.1.2] — 2026-12-18
+
+修复 `/relive` 导致会话日志损坏（`SessionFormatError: system/message does not match an open turn and step`）。
+
+### Fixed
+
+- **恢复延后改写**：`agent/pre-step` 阶段只记录待改写计划（`plans` WeakMap），真正的 `system/message` 追加改在 `agent/request` 执行。DSH 的 `step/start` 在 `agent/pre-step` 返回后才写入，0.1.1 在 pre-step 直接追加 `system/message` 会让事件排在未开启的 step 之前，v4 校验加载失败。`agent/request` 在 `step/start` 之后、用户消息入 surface 之前运行，顺序合法。
+- 测试覆盖：pre-step 不追加；`agent/request` 才追加；被拒绝的 pre-step 不改写；arm 后的 relive 以及 turn/step 不匹配时不触发。
+
 ## [0.1.1] — 2026-12-17
 
 适配 DSH 0.2.3-alpha.4（内核）。
